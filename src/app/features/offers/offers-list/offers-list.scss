@@ -1,3 +1,171 @@
 :host {
   display: block;
 }
+
+/* Pasek filtrów i sortowania istnieje tylko na telefonie — szeroki ekran ma pełny formularz i nagłówki tabeli. */
+.list-toolbar {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .list-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .list-toolbar .btn {
+    min-height: 2.5rem;
+    flex-shrink: 0;
+  }
+
+  .list-toolbar__count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.15rem;
+    height: 1.15rem;
+    padding: 0 0.3rem;
+    border-radius: 999px;
+    background: var(--color-primary);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
+  }
+
+  .list-toolbar__sort {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-width: 0;
+  }
+
+  .list-toolbar__sort .select {
+    min-width: 0;
+    height: 2.5rem;
+    padding-top: 0;
+    padding-bottom: 0;
+    font-size: 0.85rem;
+  }
+
+  .list-toolbar__sort .icon-btn {
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+
+  .filter-card.is-collapsed {
+    display: none;
+  }
+
+  /* Tabela jako lista kart: wiersz staje się kartą, a komórki układają się w siatkę. */
+  .table-wrap {
+    overflow: visible;
+  }
+
+  table.table,
+  table.table tbody {
+    display: block;
+  }
+
+  table.table thead {
+    display: none;
+  }
+
+  table.table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'client client'
+      'venue venue'
+      'event budget'
+      'status created';
+    align-items: center;
+    position: relative;
+    gap: 0.4rem 0.75rem;
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  table.table tbody tr:last-child {
+    border-bottom: none;
+  }
+
+  table.table tbody td {
+    padding: 0;
+    border: none;
+    min-width: 0;
+  }
+
+  /* Etykieta przed wartością, tylko tam, gdzie sama liczba albo data nic nie mówi. */
+  table.table tbody td[data-label]::before {
+    content: attr(data-label) ': ';
+    color: var(--color-text-muted);
+    font-family: inherit;
+    font-size: 0.72rem;
+    font-weight: 500;
+  }
+
+  /* Miejsce na przycisk w rogu karty: sam kosz albo „Event →” przy podpisanej ofercie. */
+  .cell-client {
+    grid-area: client;
+    padding-right: 2.6rem;
+  }
+
+  table.table tbody tr.is-signed .cell-client {
+    padding-right: 5.6rem;
+  }
+
+  .cell-client__name {
+    font-weight: 600;
+    font-size: 0.95rem;
+    overflow-wrap: anywhere;
+  }
+
+  .cell-client__email {
+    overflow-wrap: anywhere;
+  }
+
+  .cell-venue {
+    grid-area: venue;
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+  }
+
+  .cell-event {
+    grid-area: event;
+  }
+
+  .cell-budget {
+    grid-area: budget;
+    justify-self: end;
+  }
+
+  .cell-status {
+    grid-area: status;
+    margin-top: 0.25rem;
+  }
+
+  .cell-created {
+    grid-area: created;
+    justify-self: end;
+    color: var(--color-text-muted);
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+
+  /* Akcja w rogu karty, poza siatką: kolumna siatki dzieliłaby szerokość z budżetem i datą w dolnych rzędach. */
+  .cell-actions {
+    position: absolute;
+    top: 0.55rem;
+    right: 0.6rem;
+  }
+
+  .cell-actions .icon-btn {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}

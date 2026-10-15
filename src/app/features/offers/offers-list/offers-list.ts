@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -44,6 +44,22 @@ export class OffersList {
   });
   private activeFilter = signal<OfferFilter>({});
 
+  /** Na telefonie filtry są zwinięte do przycisku — na szerokim ekranie ten sygnał nic nie zmienia. */
+  protected filtersOpen = signal(false);
+  protected activeFilterCount = computed(
+    () => Object.values(this.activeFilter()).filter((value) => value !== undefined && value !== null && value !== '').length,
+  );
+
+  /** Na telefonie nie ma nagłówków tabeli, po których można sortować — ich rolę przejmuje lista wyboru. */
+  protected readonly sortOptions = [
+    { field: 'createdDate', label: 'Data otrzymania' },
+    { field: 'eventDate', label: 'Data eventu' },
+    { field: 'personalData', label: 'Klient' },
+    { field: 'venue', label: 'Miejsce' },
+    { field: 'budget', label: 'Budżet' },
+    { field: 'status', label: 'Status' },
+  ];
+
   ngOnInit(): void {
     this.load(0);
   }
@@ -62,6 +78,7 @@ export class OffersList {
 
   applyFilters(): void {
     this.activeFilter.set(this.filterForm.getRawValue());
+    this.filtersOpen.set(false);
     this.load(0);
   }
 
@@ -78,6 +95,18 @@ export class OffersList {
       this.sortField.set(field);
       this.sortDir.set('asc');
     }
+    this.load(0);
+  }
+
+  setSortField(field: string): void {
+    if (field !== this.sortField()) {
+      this.sortField.set(field);
+      this.load(0);
+    }
+  }
+
+  toggleSortDir(): void {
+    this.sortDir.set(this.sortDir() === 'asc' ? 'desc' : 'asc');
     this.load(0);
   }
 

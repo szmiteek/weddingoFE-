@@ -61,13 +61,13 @@
                 </span>
               </td>
             }
-            <td>
-              <input class="input" [class.is-invalid]="isInvalid(i, 'name')" formControlName="name" />
+            <td class="col-name">
+              <input class="input" [class.is-invalid]="isInvalid(i, 'name')" formControlName="name" aria-label="Nazwa elementu" />
             </td>
-            <td class="col-qty">
+            <td class="col-qty" data-label="Ilość">
               <input class="input" [class.is-invalid]="isInvalid(i, 'quantity')" type="number" formControlName="quantity" />
             </td>
-            <td class="col-price">
+            <td class="col-price" data-label="Cena / szt.">
               <input
                 class="input"
                 [class.is-invalid]="isInvalid(i, 'unitPrice')"
@@ -76,7 +76,7 @@
                 formControlName="unitPrice"
               />
             </td>
-            <td class="col-sum">{{ rowSum(i) | number: '1.2-2' }} zł</td>
+            <td class="col-sum" data-label="Suma">{{ rowSum(i) | number: '1.2-2' }} zł</td>
             <td class="col-actions">
               @if (!readOnly() && editMode()) {
                 <div class="table-actions">

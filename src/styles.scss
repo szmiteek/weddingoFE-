@@ -99,6 +99,20 @@ button {
   margin-bottom: 1.75rem;
 }
 
+@media (max-width: 640px) {
+  .page {
+    padding: 1.1rem 1rem 1.5rem;
+  }
+
+  .page-header {
+    margin-bottom: 1.1rem;
+  }
+
+  .page-header h1 {
+    font-size: 1.35rem;
+  }
+}
+
 .page-header__eyebrow {
   font-size: 0.78rem;
   font-weight: 600;
@@ -444,6 +458,17 @@ button {
     grid-template-columns: 1fr;
   }
 
+  /* Pola „od” i „do” stoją obok siebie, więc cztery daty zajmują dwa rzędy, nie cztery. */
+  .filter-bar__row:first-child {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem 0.75rem;
+  }
+
+  .filter-bar__row:first-child .input {
+    padding-left: 0.6rem;
+    padding-right: 0.4rem;
+  }
+
   .filter-bar__actions {
     justify-content: flex-start;
   }
@@ -670,6 +695,192 @@ table.pricing-table {
 .pricing-table .cdk-drop-list-dragging tr:not(.cdk-drag-placeholder),
 .pricing-table .cdk-drag-animating {
   transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+/*
+ * Telefon: wiersz wyceny jako karta. Nazwa ma całą szerokość, pod nią ilość, cena i suma z etykietami —
+ * nagłówki tabeli znikają, więc etykiety dają td[data-label]. Podgląd przeciąganego wiersza (CDK) dostaje
+ * ten sam układ, inaczej jego „display: table” rozjechałby kolumny.
+ */
+@media (max-width: 640px) {
+  .card__header {
+    padding: 1rem 1.1rem;
+  }
+
+  .card__body {
+    padding: 1.1rem;
+  }
+
+  .table-wrap:has(> table.pricing-table) {
+    overflow: visible;
+  }
+
+  table.pricing-table {
+    min-width: 0;
+    table-layout: auto;
+  }
+
+  table.pricing-table,
+  table.pricing-table tbody,
+  table.pricing-table tfoot {
+    display: block;
+  }
+
+  table.pricing-table thead {
+    display: none;
+  }
+
+  table.pricing-table tbody tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 0.8fr) minmax(0, 1.2fr) minmax(0, 1fr) auto;
+    grid-template-areas:
+      'drag name name name actions'
+      '. qty price sum .';
+    align-items: end;
+    gap: 0.55rem 0.6rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  table.pricing-table tbody td {
+    padding: 0;
+    border: none;
+    min-width: 0;
+  }
+
+  table.pricing-table tbody td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+  }
+
+  .pricing-table .col-drag {
+    grid-area: drag;
+    width: auto;
+    align-self: center;
+  }
+
+  .pricing-table .col-name {
+    grid-area: name;
+  }
+
+  .pricing-table .col-qty {
+    grid-area: qty;
+    width: auto;
+  }
+
+  .pricing-table .col-price {
+    grid-area: price;
+    width: auto;
+  }
+
+  .pricing-table .col-sum {
+    grid-area: sum;
+    width: auto;
+    text-align: right;
+    font-weight: 600;
+    padding-bottom: 0.55rem;
+  }
+
+  .pricing-table .col-actions {
+    grid-area: actions;
+    width: auto;
+    align-self: center;
+  }
+
+  .pricing-table .col-actions .icon-btn {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .pricing-table .drag-handle {
+    width: 2rem;
+    height: 2.5rem;
+  }
+
+  .pricing-table tbody tr.cdk-drag-preview {
+    display: grid;
+  }
+
+  table.pricing-table tfoot tr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.9rem 0 0.1rem;
+  }
+
+  table.pricing-table tfoot td {
+    padding: 0;
+    border: none;
+  }
+
+  table.pricing-table tfoot td:last-child {
+    display: none;
+  }
+
+  .pricing-table .pricing-total-label {
+    text-align: left;
+  }
+}
+
+/*
+ * Telefon: modale. Stopka z trzema przyciskami (np. „Wstecz”, „Zapisz”, „Generuj PDF” z ikoną) nie mieści
+ * się w jednym rzędzie, a flex-end wypychał wtedy pierwszy przycisk poza lewą krawędź — teraz stopka
+ * zawija się, a przyciski rozciągają, żeby wypełnić rząd.
+ */
+@media (max-width: 640px) {
+  .modal-backdrop {
+    padding: 0.75rem;
+  }
+
+  .modal-panel {
+    max-height: calc(100vh - 1.5rem);
+  }
+
+  .modal-header {
+    padding: 1.1rem 1.1rem 0.8rem;
+  }
+
+  .wizard-steps {
+    padding: 0 1.1rem 0.9rem;
+  }
+
+  .modal-body {
+    padding: 0 1.1rem 1.1rem;
+  }
+
+  .modal-footer {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.9rem 1.1rem 1.1rem;
+  }
+
+  .modal-footer .btn {
+    flex: 1 1 auto;
+    min-height: 2.6rem;
+  }
+
+  .modal-footer__note {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  /* Palec potrzebuje ok. 44 px wysokości celu; 36 px z pulpitu to za mało. */
+  .dropdown__item {
+    padding: 0.8rem 0.8rem;
+  }
+
+  .toast-stack {
+    top: 0.75rem;
+    left: 0.75rem;
+    right: 0.75rem;
+    max-width: none;
+  }
 }
 
 /* Google Material Symbols */

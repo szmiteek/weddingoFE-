@@ -139,6 +139,11 @@
   min-width: 0;
 }
 
+/*
+ * Węższe ekrany: sześć pozycji menu nie mieści się obok marki w jednym rzędzie (na 375 px przeglądarka
+ * mobilna zmniejszała całą stronę). Górny pasek zostaje marce i wylogowaniu, a nawigacja przechodzi na
+ * dolny pasek zakładek, do którego sięga kciuk.
+ */
 @media (max-width: 900px) {
   .shell {
     flex-direction: column;
@@ -147,23 +152,78 @@
   .sidebar {
     width: 100%;
     height: auto;
-    position: relative;
+    position: sticky;
+    top: 0;
+    z-index: 50;
     flex-direction: row;
     align-items: center;
-    padding: 0.9rem 1.1rem;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.7rem 1rem;
   }
 
   .sidebar__brand {
     padding: 0;
+    min-width: 0;
   }
 
-  .sidebar__nav {
-    flex-direction: row;
-    margin-top: 0;
-    margin-left: auto;
+  .sidebar__brand-sub {
+    max-width: 11rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .sidebar__footer {
-    display: none;
+    display: block;
+    margin: 0;
+    padding: 0;
+    border: none;
+  }
+
+  .sidebar__logout {
+    width: auto;
+    padding: 0.5rem 0.85rem;
+  }
+
+  .sidebar__nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    flex-direction: row;
+    justify-content: space-around;
+    gap: 0;
+    margin: 0;
+    padding: 0.35rem 0.25rem calc(0.35rem + env(safe-area-inset-bottom, 0px));
+    background: #2a2160;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 -6px 18px rgba(20, 16, 50, 0.25);
+  }
+
+  .sidebar__link {
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.2rem;
+    padding: 0.45rem 0.15rem;
+    font-size: 0.68rem;
+    text-align: center;
+  }
+
+  .sidebar__link-icon {
+    width: 1.4rem;
+    height: 1.4rem;
+  }
+
+  .sidebar__link-icon .material-symbols-outlined {
+    font-size: 1.4rem;
+  }
+
+  /* Dolny pasek jest nad treścią, więc ostatni element listy musi dać się przewinąć ponad niego. */
+  .content {
+    padding-bottom: calc(4.6rem + env(safe-area-inset-bottom, 0px));
   }
 }
