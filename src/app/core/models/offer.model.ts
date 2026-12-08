@@ -25,6 +25,8 @@ export interface Offer {
   description: string | null;
   decorationDescription: string | null;
   pdfGeneratedDate: string | null;
+  /** Nazwa, pod którą pobiera się PDF tej oferty — liczona w backendzie, żeby reguła była w jednym miejscu. */
+  pdfFileName: string;
 }
 
 export interface OfferUpdateCommand {

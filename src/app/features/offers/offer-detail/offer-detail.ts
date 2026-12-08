@@ -204,7 +204,7 @@ export class OfferDetail {
     const offer = this.offer();
     const pdf = this.pdfPreview();
     if (offer && pdf) {
-      this.saveBlobAsFile(pdf, `oferta-${offer.id}.pdf`);
+      this.saveBlobAsFile(pdf, offer.pdfFileName);
     }
   }
 
@@ -223,7 +223,7 @@ export class OfferDetail {
     }
     this.offerService
       .downloadSavedPdf(offer.id)
-      .subscribe((blob) => this.saveBlobAsFile(blob, `oferta-${offer.id}.pdf`));
+      .subscribe((blob) => this.saveBlobAsFile(blob, offer.pdfFileName));
   }
 
   closePdfModal(): void {
