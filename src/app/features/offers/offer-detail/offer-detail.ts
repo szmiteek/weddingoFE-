@@ -425,12 +425,17 @@ export class OfferDetail {
     if (!offer) {
       return;
     }
+    if (this.sendingEmail()) {
+      return;
+    }
     const resend = offer.status === 'SENT';
+    // Close right away: the request can take a few seconds and the user has nothing to do in the modal.
     this.sendingEmail.set(true);
+    this.sendModalOpen.set(false);
+    this.notifications.info('Wysyłanie oferty w tle…');
     this.offerService.sendEmail(offer.id, email).subscribe({
       next: (updated) => {
         this.sendingEmail.set(false);
-        this.sendModalOpen.set(false);
         this.offer.set(updated);
         this.notifications.success(
           `Oferta została wysłana ${resend ? 'ponownie ' : ''}na adres ${updated.email}.`,

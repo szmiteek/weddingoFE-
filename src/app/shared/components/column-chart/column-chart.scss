@@ -1,0 +1,186 @@
+:host {
+  display: block;
+  --plot-height: 220px;
+  --label-band: 1.7rem;
+}
+
+.chart {
+  transition: opacity 0.2s ease;
+}
+
+.chart.is-dimmed {
+  opacity: 0.5;
+}
+
+.chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.1rem;
+  margin: 0 0 0.9rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+}
+
+.chart__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.chart__swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+/* A phone gets a horizontal scroll instead of twelve unreadable slivers. */
+.chart__scroll {
+  overflow-x: auto;
+}
+
+.chart__inner {
+  display: flex;
+  min-width: 34rem;
+  padding-top: 0.6rem;
+}
+
+.chart__axis {
+  position: relative;
+  flex: none;
+  width: 3.6rem;
+  height: var(--plot-height);
+}
+
+.chart__tick {
+  position: absolute;
+  right: 0.6rem;
+  transform: translateY(50%);
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.chart__area {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding-bottom: var(--label-band);
+}
+
+.chart__grids {
+  position: absolute;
+  inset: 0 0 var(--label-band) 0;
+}
+
+.chart__grid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--color-border);
+}
+
+/* The zero line is the baseline every bar grows from, one step stronger than the grid. */
+.chart__grid--zero {
+  background: var(--color-text-faint);
+  opacity: 0.55;
+}
+
+.chart__cols {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  /* Bars are at most 24px thick, narrower when the group has to share the column. */
+  --w: min(24px, calc((100% - 8px) / var(--n)));
+}
+
+.chart__col {
+  display: flex;
+  flex-direction: column;
+  outline-offset: -2px;
+  border-radius: var(--radius-sm);
+}
+
+.chart__stack {
+  position: relative;
+  height: var(--plot-height);
+  border-radius: var(--radius-sm);
+  transition: background-color 0.12s ease;
+}
+
+.chart__col.is-active .chart__stack {
+  background: rgba(109, 94, 252, 0.07);
+}
+
+.chart__bar {
+  position: absolute;
+  width: var(--w);
+  left: calc(50% - (var(--n) * var(--w) + (var(--n) - 1) * 2px) / 2 + var(--i) * (var(--w) + 2px));
+  border-radius: 4px 4px 0 0;
+  transition: filter 0.12s ease;
+}
+
+.chart__bar--neg {
+  border-radius: 0 0 4px 4px;
+}
+
+.chart__col.is-active .chart__bar {
+  filter: brightness(1.08);
+}
+
+.chart__label {
+  height: var(--label-band);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  font-size: 0.74rem;
+  color: var(--color-text-muted);
+}
+
+.chart__tooltip {
+  position: absolute;
+  top: 0;
+  z-index: 2;
+  min-width: 11rem;
+  padding: 0.6rem 0.75rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  pointer-events: none;
+  font-size: 0.82rem;
+}
+
+.chart__tooltip-title {
+  margin-bottom: 0.35rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.chart__tooltip-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.1rem 0;
+  white-space: nowrap;
+}
+
+.chart__tooltip-row strong {
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.chart__tooltip-row span:last-child {
+  color: var(--color-text-muted);
+}
+
+/* A short stroke of the series colour, not a box: the tooltip is text, the key only points at the series. */
+.chart__key {
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+  flex: none;
+}

@@ -1,0 +1,69 @@
+<div class="chart" [class.is-dimmed]="dimmed()">
+  @if (legend().length > 1) {
+    <ul class="chart__legend">
+      @for (item of legend(); track item.name) {
+        <li><span class="chart__swatch" [style.background]="item.color"></span>{{ item.name }}</li>
+      }
+    </ul>
+  }
+
+  <div class="chart__scroll">
+    <div class="chart__inner" role="group" [attr.aria-label]="ariaLabel()">
+      <div class="chart__axis" aria-hidden="true">
+        @for (tick of scale().ticks; track tick.pct) {
+          <span class="chart__tick" [style.bottom.%]="tick.pct">{{ tick.label }}</span>
+        }
+      </div>
+
+      <div class="chart__area" (pointerleave)="active.set(null)">
+        <div class="chart__grids" aria-hidden="true">
+          @for (tick of scale().ticks; track tick.pct) {
+            <div class="chart__grid" [class.chart__grid--zero]="tick.isZero" [style.bottom.%]="tick.pct"></div>
+          }
+        </div>
+
+        <div class="chart__cols" [style.--cols]="columns().length" [style.--n]="series().length">
+          @for (column of columns(); track $index) {
+            <div
+              class="chart__col"
+              [class.is-active]="active() === $index"
+              tabindex="0"
+              role="img"
+              [attr.aria-label]="column.aria"
+              (pointerenter)="active.set($index)"
+              (focus)="active.set($index)"
+              (blur)="active.set(null)"
+            >
+              <div class="chart__stack">
+                @for (bar of column.bars; track $index) {
+                  <span
+                    class="chart__bar"
+                    [class.chart__bar--neg]="bar.negative"
+                    [style.--i]="$index"
+                    [style.background]="bar.color"
+                    [style.bottom.%]="bar.bottom"
+                    [style.height.%]="bar.height"
+                  ></span>
+                }
+              </div>
+              <span class="chart__label">{{ column.label }}</span>
+            </div>
+          }
+
+          @if (active() !== null) {
+            <div class="chart__tooltip" [style]="tooltipStyle(active()!)" aria-hidden="true">
+              <div class="chart__tooltip-title">{{ columns()[active()!].title }}</div>
+              @for (row of columns()[active()!].rows; track row.name) {
+                <div class="chart__tooltip-row">
+                  <span class="chart__key" [style.background]="row.color"></span>
+                  <strong>{{ row.value }}</strong>
+                  <span>{{ row.name }}</span>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

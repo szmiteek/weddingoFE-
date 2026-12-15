@@ -1,3 +1,192 @@
 :host {
   display: block;
+  /* Two series, validated for colour-blind separation. Negative values wear the danger red. */
+  --chart-series-1: var(--color-primary);
+  --chart-series-2: #f47230;
+  --chart-negative: var(--color-danger);
+}
+
+.dashboard {
+  transition: opacity 0.2s ease;
+}
+
+.dashboard.is-refreshing {
+  opacity: 0.6;
+}
+
+.dashboard-tabs {
+  display: flex;
+  gap: 0.35rem;
+  margin-bottom: 1.5rem;
+  overflow-x: auto;
+}
+
+.dashboard-tabs__item {
+  padding: 0.55rem 1rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.dashboard-tabs__item:hover {
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+}
+
+.dashboard-tabs__item.is-active {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.dashboard-year {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.dashboard-year .field__label {
+  margin: 0;
+}
+
+/* The native arrow hugs the right edge; draw our own so it gets the same inner padding as the text. */
+.dashboard-year .select {
+  width: auto;
+  min-width: 6.5rem;
+  padding-right: 2.4rem;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' stroke='%236d7086' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.9rem center;
+  cursor: pointer;
+}
+
+.dashboard__card {
+  margin-bottom: 1.5rem;
+}
+
+.dashboard__pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.dashboard__venue {
+  font-size: 0.8rem;
+}
+
+.dashboard__note {
+  margin: 0;
+  padding: 0.9rem 1.5rem 1.1rem;
+  font-size: 0.84rem;
+  color: var(--color-text-muted);
+}
+
+.dashboard__note--flush {
+  padding: 1.1rem 0 0;
+}
+
+.dashboard__deposit {
+  display: inline-block;
+  margin-left: 0.35rem;
+  font-weight: 700;
+}
+
+.dashboard__deposit--paid {
+  color: var(--color-success);
+}
+
+.dashboard__deposit--unpaid {
+  color: var(--color-danger);
+}
+
+.dashboard-table td,
+.dashboard-table th {
+  white-space: nowrap;
+}
+
+.dashboard-table tr.is-empty td {
+  color: var(--color-text-faint);
+}
+
+.dashboard-table__profit {
+  font-weight: 600;
+}
+
+.dashboard-table tfoot td {
+  font-weight: 700;
+  border-top: 1px solid var(--color-border);
+}
+
+/* Offers by stage: one hue, thin bars on a shared baseline, the count at the tip. */
+.funnel {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.funnel__row {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr) 2.2rem;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.88rem;
+}
+
+.funnel__track {
+  display: block;
+  height: 10px;
+}
+
+.funnel__bar {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+  background: var(--chart-series-1);
+}
+
+.funnel__count {
+  text-align: right;
+}
+
+/* Date, price and deposit mark stay on one line; only the client name is allowed to wrap. */
+.dashboard-upcoming td:not(:nth-child(2)),
+.dashboard-upcoming th {
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .dashboard-upcoming th,
+  .dashboard-upcoming td {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+
+  .dashboard-upcoming th:first-child,
+  .dashboard-upcoming td:first-child {
+    padding-left: 1rem;
+  }
+
+  .dashboard-upcoming th:last-child,
+  .dashboard-upcoming td:last-child {
+    padding-right: 1rem;
+  }
+
+  .dashboard__pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .funnel__row {
+    grid-template-columns: 6.5rem minmax(0, 1fr) 2rem;
+  }
 }

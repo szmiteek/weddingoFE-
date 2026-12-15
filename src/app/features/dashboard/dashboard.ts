@@ -1,50 +1,122 @@
-import { Component, inject, signal } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { forkJoin } from 'rxjs';
-import { EmployeeService } from '../../core/services/employee.service';
-import { EventService } from '../../core/services/event.service';
-import { OfferService } from '../../core/services/offer.service';
-import { Offer } from '../../core/models/offer.model';
+import { DashboardData, DashboardMonth } from '../../core/models/dashboard.model';
+import { DashboardService } from '../../core/services/dashboard.service';
+import { ChartSeries, ColumnChart } from '../../shared/components/column-chart/column-chart';
 import { StatusBadge } from '../../shared/components/status-badge/status-badge';
 import { AppDatePipe } from '../../shared/pipes/app-date.pipe';
 
-interface DashboardStats {
-  employees: number;
-  offersTotal: number;
-  offersPending: number;
-  events: number;
-}
+const MONTHS_SHORT = [
+  'sty',
+  'lut',
+  'mar',
+  'kwi',
+  'maj',
+  'cze',
+  'lip',
+  'sie',
+  'wrz',
+  'paź',
+  'lis',
+  'gru',
+];
+const MONTHS_FULL = [
+  'Styczeń',
+  'Luty',
+  'Marzec',
+  'Kwiecień',
+  'Maj',
+  'Czerwiec',
+  'Lipiec',
+  'Sierpień',
+  'Wrzesień',
+  'Październik',
+  'Listopad',
+  'Grudzień',
+];
 
 @Component({
   selector: 'app-dashboard',
-  imports: [RouterLink, StatusBadge, AppDatePipe],
+  imports: [RouterLink, DecimalPipe, StatusBadge, AppDatePipe, ColumnChart],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })
 export class Dashboard {
-  private employeeService = inject(EmployeeService);
-  private offerService = inject(OfferService);
-  private eventService = inject(EventService);
+  private dashboardService = inject(DashboardService);
 
+  protected tab = signal<'main' | 'yearly'>('main');
+  protected data = signal<DashboardData | null>(null);
   protected loading = signal(true);
-  protected stats = signal<DashboardStats>({ employees: 0, offersTotal: 0, offersPending: 0, events: 0 });
-  protected recentOffers = signal<Offer[]>([]);
+  /** A year switch keeps the previous numbers on screen (dimmed) until the new ones arrive. */
+  protected refreshing = signal(false);
+
+  protected readonly monthLabels = MONTHS_SHORT;
+  protected readonly monthTitles = MONTHS_FULL;
+  protected readonly monthNames = MONTHS_FULL;
+
+  protected readonly hasFinances = computed(() => (this.data()?.summary.events ?? 0) > 0);
+
+  protected readonly revenueAndCosts = computed<ChartSeries[]>(() => {
+    const months = this.data()?.months ?? [];
+    return [
+      { name: 'Przychód', color: 'var(--chart-series-1)', values: months.map((m) => m.revenue) },
+      { name: 'Koszty', color: 'var(--chart-series-2)', values: months.map((m) => m.totalCosts) },
+    ];
+  });
+
+  protected readonly profitSeries = computed<ChartSeries[]>(() => {
+    const months = this.data()?.months ?? [];
+    return [
+      {
+        name: 'Zysk',
+        color: 'var(--chart-series-1)',
+        negativeColor: 'var(--chart-negative)',
+        negativeName: 'Strata',
+        values: months.map((m) => m.profit),
+      },
+    ];
+  });
+
+  protected readonly funnel = computed(() => {
+    const offers = this.data()?.offers;
+    if (!offers) {
+      return [];
+    }
+    const rows = [
+      { label: 'Nieprzygotowane', count: offers.notReady },
+      { label: 'Przygotowane', count: offers.ready },
+      { label: 'Wysłane', count: offers.sent },
+      { label: 'Podpisane', count: offers.signed },
+    ];
+    const max = Math.max(1, ...rows.map((row) => row.count));
+    return rows.map((row) => ({ ...row, width: (row.count / max) * 100 }));
+  });
 
   ngOnInit(): void {
-    forkJoin({
-      employees: this.employeeService.getAll(0, 1),
-      offers: this.offerService.getAll(0, 500),
-      events: this.eventService.getAll(0, 1),
-    }).subscribe(({ employees, offers, events }) => {
-      const pending = offers.content.filter((o) => o.status !== 'SIGNED').length;
-      this.stats.set({
-        employees: employees.totalElements,
-        offersTotal: offers.totalElements,
-        offersPending: pending,
-        events: events.totalElements,
-      });
-      this.recentOffers.set(offers.content.slice(0, 5));
-      this.loading.set(false);
+    this.load();
+  }
+
+  protected onYearChange(value: string): void {
+    this.load(Number(value));
+  }
+
+  private load(year?: number): void {
+    this.refreshing.set(true);
+    this.dashboardService.get(year).subscribe({
+      next: (data) => {
+        this.data.set(data);
+        this.loading.set(false);
+        this.refreshing.set(false);
+      },
+      error: () => {
+        this.loading.set(false);
+        this.refreshing.set(false);
+      },
     });
+  }
+
+  protected margin(month: DashboardMonth): number | null {
+    return month.revenue > 0 ? (month.profit / month.revenue) * 100 : null;
   }
 }
