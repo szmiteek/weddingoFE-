@@ -24,24 +24,33 @@
 
     <div class="stat-grid">
       <div class="stat-card">
-        <div class="stat-card__icon">🎟️</div>
-        <div class="stat-card__value">{{ event.guests }}</div>
-        <div class="stat-card__label">Goście</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-card__icon">💰</div>
-        <div class="stat-card__value">{{ event.price | number: '1.2-2' }} zł</div>
         <div class="stat-card__label">Cena eventu</div>
+        <div class="stat-card__value">{{ event.price | number: '1.2-2' }} zł</div>
       </div>
       <div class="stat-card">
-        <div class="stat-card__icon">⏱️</div>
-        <div class="stat-card__value">{{ totalHours() | number: '1.0-1' }} h</div>
-        <div class="stat-card__label">Przepracowane godziny</div>
+        <div class="stat-card__label">Zaliczka</div>
+        @if (event.depositAmount != null) {
+          <div class="stat-card__value">
+            <span class="stat-card__value--positive" aria-label="Zapłacona">✓</span>
+            <span style="white-space: nowrap">{{ event.depositAmount | number: '1.2-2' }} zł</span>
+          </div>
+        } @else {
+          <div class="stat-card__value stat-card__value--negative" aria-label="Niezapłacona">✗</div>
+        }
       </div>
       <div class="stat-card">
-        <div class="stat-card__icon">🧾</div>
-        <div class="stat-card__value">{{ totalLaborCost() | number: '1.2-2' }} zł</div>
-        <div class="stat-card__label">Koszt pracy</div>
+        <div class="stat-card__label">Koszty</div>
+        <div class="stat-card__value">{{ totalExpenses() | number: '1.2-2' }} zł</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card__label">Zysk</div>
+        <div
+          class="stat-card__value"
+          [class.stat-card__value--positive]="profit() > 0"
+          [class.stat-card__value--negative]="profit() < 0"
+        >
+          {{ profit() | number: '1.2-2' }} zł
+        </div>
       </div>
     </div>
 
@@ -93,6 +102,10 @@
         [elements]="eventElements()"
         (changed)="onElementsChanged($event)"
       />
+    </div>
+
+    <div class="card" style="margin-bottom: 1.5rem;">
+      <app-costs-table [eventId]="event.id" [costs]="costs()" (changed)="costs.set($event)" />
     </div>
 
     <form [formGroup]="pricingForm" (ngSubmit)="savePricing()">

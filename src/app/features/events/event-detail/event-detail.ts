@@ -18,11 +18,14 @@ import { ImageGallery } from '../../../shared/components/image-gallery/image-gal
 import { EventElementsTable } from '../../offers/offer-detail/event-elements-table/event-elements-table';
 import { EventElementService } from '../../../core/services/event-element.service';
 import { EventElement } from '../../../core/models/event-element.model';
+import { CostService } from '../../../core/services/cost.service';
+import { Cost } from '../../../core/models/cost.model';
+import { CostsTable } from './costs-table/costs-table';
 import { AppDatePipe } from '../../../shared/pipes/app-date.pipe';
 
 @Component({
   selector: 'app-event-detail',
-  imports: [RouterLink, DecimalPipe, ReactiveFormsModule, EventWorkModal, ImageGallery, EventElementsTable, AppDatePipe],
+  imports: [RouterLink, DecimalPipe, ReactiveFormsModule, EventWorkModal, ImageGallery, EventElementsTable, CostsTable, AppDatePipe],
   templateUrl: './event-detail.html',
   styleUrl: './event-detail.scss',
 })
@@ -34,6 +37,7 @@ export class EventDetail {
   private employeeService = inject(EmployeeService);
   private offerImageService = inject(OfferImageService);
   private eventElementService = inject(EventElementService);
+  private costService = inject(CostService);
   private fb = inject(FormBuilder);
   private notifications = inject(NotificationService);
   private confirm = inject(ConfirmService);
@@ -47,6 +51,7 @@ export class EventDetail {
   protected saving = signal(false);
   protected deleting = signal(false);
   protected eventElements = signal<EventElement[]>([]);
+  protected costs = signal<Cost[]>([]);
   protected pricingEditMode = signal(false);
   protected savingPricing = signal(false);
 
@@ -63,14 +68,19 @@ export class EventDetail {
     return map;
   });
 
-  protected readonly totalHours = computed(() => this.works().reduce((sum, w) => sum + w.hoursWorked, 0));
-
   protected readonly totalLaborCost = computed(() =>
     this.works().reduce((sum, w) => {
       const employee = this.employeeMap().get(w.employeeId);
       return sum + w.hoursWorked * (employee?.hourlyRate ?? 0);
     }, 0),
   );
+
+  protected readonly totalCosts = computed(() => this.costs().reduce((sum, cost) => sum + cost.price, 0));
+
+  /** Costs added by hand plus the labour of the people who worked the event. */
+  protected readonly totalExpenses = computed(() => this.totalCosts() + this.totalLaborCost());
+
+  protected readonly profit = computed(() => (this.event()?.price ?? 0) - this.totalExpenses());
 
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
@@ -94,6 +104,7 @@ export class EventDetail {
     });
     this.offerImageService.getByEventId(id).subscribe((images) => this.images.set(images));
     this.eventElementService.getByEventId(id).subscribe((elements) => this.eventElements.set(elements));
+    this.costService.getByEventId(id).subscribe((costs) => this.costs.set(costs));
   }
 
   employeeName(employeeId: number): string {

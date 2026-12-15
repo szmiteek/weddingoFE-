@@ -25,6 +25,8 @@ const FIELD_LABELS: Record<string, string> = {
   mainTableSeats: 'Przy stole prezydialnym będziemy siedzieć',
   guestsTableType: 'Typ stołów gości',
   flowersType: 'Rodzaj kwiatów',
+  name: 'Nazwa',
+  price: 'Cena',
 };
 
 const VIOLATION_MESSAGES: Record<string, string> = {

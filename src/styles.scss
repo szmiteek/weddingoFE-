@@ -807,6 +807,13 @@ table.pricing-table {
     display: grid;
   }
 
+  table.costs-table tbody tr {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'drag name actions'
+      '. price .';
+  }
+
   table.pricing-table tfoot tr {
     display: flex;
     align-items: center;
@@ -1383,6 +1390,14 @@ table.pricing-table {
   font-size: 1.7rem;
   font-weight: 700;
   letter-spacing: -0.02em;
+}
+
+.stat-card__value--positive {
+  color: var(--color-success);
+}
+
+.stat-card__value--negative {
+  color: var(--color-danger);
 }
 
 .stat-card__label {
