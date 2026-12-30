@@ -6,14 +6,6 @@
   --chart-negative: var(--color-danger);
 }
 
-.dashboard {
-  transition: opacity 0.2s ease;
-}
-
-.dashboard.is-refreshing {
-  opacity: 0.6;
-}
-
 .dashboard-tabs {
   display: flex;
   gap: 0.35rem;
@@ -44,36 +36,7 @@
   color: var(--color-primary);
 }
 
-.dashboard-year {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-
-.dashboard-year .field__label {
-  margin: 0;
-}
-
-/* The native arrow hugs the right edge; draw our own so it gets the same inner padding as the text. */
-.dashboard-year .select {
-  width: auto;
-  min-width: 6.5rem;
-  padding-right: 2.4rem;
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' stroke='%236d7086' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.9rem center;
-  cursor: pointer;
-}
-
 .dashboard__card {
-  margin-bottom: 1.5rem;
-}
-
-.dashboard__pair {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
-  gap: 1.5rem;
   margin-bottom: 1.5rem;
 }
 
@@ -90,20 +53,6 @@
 
 .dashboard__note--flush {
   padding: 1.1rem 0 0;
-}
-
-.dashboard__deposit {
-  display: inline-block;
-  margin-left: 0.35rem;
-  font-weight: 700;
-}
-
-.dashboard__deposit--paid {
-  color: var(--color-success);
-}
-
-.dashboard__deposit--unpaid {
-  color: var(--color-danger);
 }
 
 .dashboard-table td,
@@ -182,11 +131,18 @@
     padding-right: 1rem;
   }
 
-  .dashboard__pair {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .funnel__row {
     grid-template-columns: 6.5rem minmax(0, 1fr) 2rem;
+  }
+}
+
+/* Both tables on the main tab share four equal columns, so they line up with each other. */
+@media (min-width: 641px) {
+  .dashboard-even {
+    table-layout: fixed;
+  }
+
+  .dashboard-even td {
+    overflow-wrap: anywhere;
   }
 }

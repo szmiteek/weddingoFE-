@@ -2,32 +2,13 @@
   <div class="page-header">
     <div>
       <span class="page-header__eyebrow">Dashboard</span>
-      <h1>Podsumowanie</h1>
     </div>
-    @if (data(); as dashboard) {
-      <div class="page-actions">
-        <label class="dashboard-year">
-          <span class="field__label">Rok</span>
-          <select
-            class="select"
-            [value]="dashboard.year"
-            [disabled]="refreshing()"
-            (change)="onYearChange($any($event.target).value)"
-            aria-label="Rok"
-          >
-            @for (year of dashboard.availableYears; track year) {
-              <option [value]="year" [selected]="year === dashboard.year">{{ year }}</option>
-            }
-          </select>
-        </label>
-      </div>
-    }
   </div>
 
   @if (loading()) {
     <div class="loader"><div class="spinner"></div></div>
   } @else if (data(); as dashboard) {
-    <div class="dashboard" [class.is-refreshing]="refreshing()">
+    <div class="dashboard">
       <nav class="dashboard-tabs" aria-label="Widok dashboardu">
         <button
           type="button"
@@ -48,93 +29,61 @@
       </nav>
 
       @if (tab() === 'main') {
-      <div class="dashboard__pair">
-        <div class="card">
-          <div class="card__header">
-            <h2>Najbliższe eventy</h2>
-            <a routerLink="/events" class="btn btn-ghost btn-sm">Wszystkie</a>
+      <div class="card dashboard__card">
+        <div class="card__header">
+          <h2>Najbliższe eventy</h2>
+          <a routerLink="/events" class="btn btn-ghost btn-sm">Zobacz wszystkie</a>
+        </div>
+        @if (dashboard.upcomingEvents.length === 0) {
+          <div class="empty-state">
+            <div class="empty-state__icon">📅</div>
+            <p>Brak nadchodzących eventów.</p>
           </div>
-          @if (dashboard.upcomingEvents.length === 0) {
-            <div class="empty-state">
-              <div class="empty-state__icon">📅</div>
-              <p>Brak nadchodzących eventów.</p>
-            </div>
-          } @else {
-            <div class="table-wrap">
-              <table class="table dashboard-upcoming">
-                <thead>
-                  <tr>
-                    <th>Data</th>
-                    <th>Klient</th>
-                    <th class="text-right">Cena</th>
+        } @else {
+          <div class="table-wrap">
+            <table class="table dashboard-even dashboard-upcoming">
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Klient</th>
+                  <th>Cena</th>
+                  <th>Zaliczka</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (event of dashboard.upcomingEvents; track event.id) {
+                  <tr class="is-clickable" [routerLink]="['/events', event.id]">
+                    <td class="mono">{{ event.date | appDate }}</td>
+                    <td>
+                      {{ event.clientPersonalData }}
+                      <div class="text-muted dashboard__venue">{{ event.venue }}</div>
+                    </td>
+                    <td class="mono">
+                      @if (event.price !== null) {
+                        {{ event.price | number: '1.2-2' }} zł
+                      } @else {
+                        —
+                      }
+                    </td>
+                    <td>
+                      @if (event.depositPaid) {
+                        <span class="badge badge--signed">Opłacona</span>
+                      } @else {
+                        <span class="badge badge--not-ready">Nieopłacona</span>
+                      }
+                    </td>
                   </tr>
-                </thead>
-                <tbody>
-                  @for (event of dashboard.upcomingEvents; track event.id) {
-                    <tr class="is-clickable" [routerLink]="['/events', event.id]">
-                      <td class="mono">{{ event.date | appDate }}</td>
-                      <td>
-                        {{ event.clientPersonalData }}
-                        <div class="text-muted dashboard__venue">{{ event.venue }}</div>
-                      </td>
-                      <td class="text-right mono">
-                        @if (event.price !== null) {
-                          {{ event.price | number: '1.2-2' }} zł
-                        } @else {
-                          —
-                        }
-                        @if (event.depositPaid) {
-                          <span class="dashboard__deposit dashboard__deposit--paid" title="Zaliczka zapłacona">✓</span>
-                        } @else {
-                          <span class="dashboard__deposit dashboard__deposit--unpaid" title="Zaliczka niezapłacona">✗</span>
-                        }
-                      </td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            </div>
+                }
+              </tbody>
+            </table>
+          </div>
+          @if (dashboard.pipeline.withoutDeposit > 0) {
             <p class="dashboard__note">
-              <span class="dashboard__deposit dashboard__deposit--paid">✓</span> zaliczka zapłacona
-              <span class="dashboard__deposit dashboard__deposit--unpaid">✗</span> brak zaliczki
-              @if (dashboard.pipeline.withoutDeposit > 0) {
-                <br />
-                Do końca {{ dashboard.year }} roku: {{ dashboard.pipeline.events }} eventów, w tym
-                {{ dashboard.pipeline.withoutDeposit }} bez zaliczki.
-              }
+              Do końca {{ dashboard.year }} roku: {{ dashboard.pipeline.events }} eventów, w tym
+              {{ dashboard.pipeline.withoutDeposit }} bez zaliczki.
             </p>
           }
-        </div>
-
-        <div class="card">
-          <div class="card__header">
-            <h2>Oferty z {{ dashboard.year }}</h2>
-            <a routerLink="/offers" class="btn btn-ghost btn-sm">Wszystkie</a>
-          </div>
-          <div class="card__body">
-            @if (dashboard.offers.total === 0) {
-              <div class="empty-state">
-                <div class="empty-state__icon">📭</div>
-                <p>Brak ofert z tego roku.</p>
-              </div>
-            } @else {
-              <ul class="funnel">
-                @for (row of funnel(); track row.label) {
-                  <li class="funnel__row">
-                    <span class="funnel__label">{{ row.label }}</span>
-                    <span class="funnel__track">
-                      <span class="funnel__bar" [style.width.%]="row.width"></span>
-                    </span>
-                    <strong class="funnel__count">{{ row.count }}</strong>
-                  </li>
-                }
-              </ul>
-              <p class="dashboard__note dashboard__note--flush">
-                Podpisanych: {{ dashboard.offers.conversion | number: '1.1-1' }} % z {{ dashboard.offers.total }} ofert.
-              </p>
-            }
-          </div>
-        </div>
+        }
       </div>
 
       <div class="card dashboard__card">
@@ -149,7 +98,7 @@
               <p>Brak ofert.</p>
             </div>
           } @else {
-            <table class="table">
+            <table class="table dashboard-even">
               <thead>
                 <tr>
                   <th>Klient</th>
@@ -169,6 +118,36 @@
                 }
               </tbody>
             </table>
+          }
+        </div>
+      </div>
+
+      <div class="card dashboard__card">
+        <div class="card__header">
+          <h2>Oferty z {{ dashboard.year }}</h2>
+          <a routerLink="/offers" class="btn btn-ghost btn-sm">Zobacz wszystkie</a>
+        </div>
+        <div class="card__body">
+          @if (dashboard.offers.total === 0) {
+            <div class="empty-state">
+              <div class="empty-state__icon">📭</div>
+              <p>Brak ofert z tego roku.</p>
+            </div>
+          } @else {
+            <ul class="funnel">
+              @for (row of funnel(); track row.label) {
+                <li class="funnel__row">
+                  <span class="funnel__label">{{ row.label }}</span>
+                  <span class="funnel__track">
+                    <span class="funnel__bar" [style.width.%]="row.width"></span>
+                  </span>
+                  <strong class="funnel__count">{{ row.count }}</strong>
+                </li>
+              }
+            </ul>
+            <p class="dashboard__note dashboard__note--flush">
+              Podpisanych: {{ dashboard.offers.conversion | number: '1.1-1' }} % z {{ dashboard.offers.total }} ofert.
+            </p>
           }
         </div>
       </div>
@@ -237,7 +216,6 @@
             [labels]="monthLabels"
             [titles]="monthTitles"
             [series]="revenueAndCosts()"
-            [dimmed]="refreshing()"
             ariaLabel="Przychody i koszty w kolejnych miesiącach, szczegóły w tabeli zestawienia poniżej"
           />
         </div>
@@ -252,7 +230,6 @@
             [labels]="monthLabels"
             [titles]="monthTitles"
             [series]="profitSeries()"
-            [dimmed]="refreshing()"
             ariaLabel="Zysk w kolejnych miesiącach, szczegóły w tabeli zestawienia poniżej"
           />
         </div>

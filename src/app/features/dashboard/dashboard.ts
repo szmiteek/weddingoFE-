@@ -48,8 +48,6 @@ export class Dashboard {
   protected tab = signal<'main' | 'yearly'>('main');
   protected data = signal<DashboardData | null>(null);
   protected loading = signal(true);
-  /** A year switch keeps the previous numbers on screen (dimmed) until the new ones arrive. */
-  protected refreshing = signal(false);
 
   protected readonly monthLabels = MONTHS_SHORT;
   protected readonly monthTitles = MONTHS_FULL;
@@ -97,21 +95,14 @@ export class Dashboard {
     this.load();
   }
 
-  protected onYearChange(value: string): void {
-    this.load(Number(value));
-  }
-
-  private load(year?: number): void {
-    this.refreshing.set(true);
-    this.dashboardService.get(year).subscribe({
+  private load(): void {
+    this.dashboardService.get().subscribe({
       next: (data) => {
         this.data.set(data);
         this.loading.set(false);
-        this.refreshing.set(false);
       },
       error: () => {
         this.loading.set(false);
-        this.refreshing.set(false);
       },
     });
   }
