@@ -4,6 +4,8 @@ export interface EventWork {
   employeeId: number;
   workDate: string;
   hoursWorked: number;
+  /** Saved with the entry — the employee may earn a different rate today. */
+  hourlyRate: number;
   description: string;
 }
 

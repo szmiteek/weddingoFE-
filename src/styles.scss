@@ -480,6 +480,17 @@ button {
   overflow-x: auto;
 }
 
+/* A table that touches the card edge must follow its rounding, or its square corners cover the border. */
+.card > .table-wrap:first-child {
+  border-top-left-radius: calc(var(--radius-lg) - 1px);
+  border-top-right-radius: calc(var(--radius-lg) - 1px);
+}
+
+.card > .table-wrap:last-child {
+  border-bottom-left-radius: calc(var(--radius-lg) - 1px);
+  border-bottom-right-radius: calc(var(--radius-lg) - 1px);
+}
+
 table.table {
   width: 100%;
   border-collapse: collapse;
@@ -1440,7 +1451,7 @@ table.pricing-table {
   cursor: pointer;
 }
 
-.pagination__page:hover:not(:disabled) {
+.pagination__page:hover:not(:disabled):not(.is-active) {
   border-color: var(--color-primary);
   color: var(--color-primary);
 }

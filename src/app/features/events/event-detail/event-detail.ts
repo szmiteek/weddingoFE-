@@ -54,11 +54,18 @@ export class EventDetail {
   protected costs = signal<Cost[]>([]);
   protected pricingEditMode = signal(false);
   protected savingPricing = signal(false);
+  protected decorationEditMode = signal(false);
+  protected savingDecoration = signal(false);
+  protected actionsMenuOpen = signal(false);
+
+  protected decorationForm = this.fb.nonNullable.group({
+    decorationDescription: [''],
+  });
 
   protected pricingForm = this.fb.nonNullable.group({
     price: this.fb.control<number | null>(null),
     depositPaid: [false],
-    depositAmount: this.fb.control<number | null>(null),
+    depositAmount: this.fb.control<number | null>(0),
     comment: [''],
   });
 
@@ -68,12 +75,34 @@ export class EventDetail {
     return map;
   });
 
+  /** One row per employee, highest earnings first; each entry counts at the rate it was saved with. */
+  protected readonly workByEmployee = computed(() => {
+    const groups = new Map<number, EventWork[]>();
+    for (const work of this.works()) {
+      groups.set(work.employeeId, [...(groups.get(work.employeeId) ?? []), work]);
+    }
+    return [...groups]
+      .map(([employeeId, entries]) => {
+        const rates = entries.map((w) => w.hourlyRate);
+        return {
+          employeeId,
+          entries: [...entries].sort((a, b) => a.workDate.localeCompare(b.workDate)),
+          hours: entries.reduce((sum, w) => sum + w.hoursWorked, 0),
+          earnings: entries.reduce((sum, w) => sum + w.hoursWorked * w.hourlyRate, 0),
+          minRate: Math.min(...rates),
+          maxRate: Math.max(...rates),
+        };
+      })
+      .sort((a, b) => b.earnings - a.earnings);
+  });
+
+  protected readonly totalHours = computed(() => this.works().reduce((sum, w) => sum + w.hoursWorked, 0));
+
   protected readonly totalLaborCost = computed(() =>
-    this.works().reduce((sum, w) => {
-      const employee = this.employeeMap().get(w.employeeId);
-      return sum + w.hoursWorked * (employee?.hourlyRate ?? 0);
-    }, 0),
+    this.works().reduce((sum, w) => sum + w.hoursWorked * w.hourlyRate, 0),
   );
+
+  protected expandedEmployees = signal<ReadonlySet<number>>(new Set());
 
   protected readonly totalCosts = computed(() => this.costs().reduce((sum, cost) => sum + cost.price, 0));
 
@@ -100,6 +129,9 @@ export class EventDetail {
       this.pricingForm.setValue(this.pricingValues(event));
       this.pricingForm.disable();
       this.pricingEditMode.set(false);
+      this.decorationForm.setValue({ decorationDescription: event.decorationDescription ?? '' });
+      this.decorationForm.disable();
+      this.decorationEditMode.set(false);
       this.loading.set(false);
     });
     this.offerImageService.getByEventId(id).subscribe((images) => this.images.set(images));
@@ -110,6 +142,29 @@ export class EventDetail {
   employeeName(employeeId: number): string {
     const employee = this.employeeMap().get(employeeId);
     return employee ? `${employee.firstName} ${employee.lastName}` : `#${employeeId}`;
+  }
+
+  toggleEmployee(employeeId: number): void {
+    this.expandedEmployees.update((current) => {
+      const next = new Set(current);
+      if (!next.delete(employeeId)) {
+        next.add(employeeId);
+      }
+      return next;
+    });
+  }
+
+  toggleActionsMenu(): void {
+    this.actionsMenuOpen.update((open) => !open);
+  }
+
+  closeActionsMenu(): void {
+    this.actionsMenuOpen.set(false);
+  }
+
+  /** Placeholder until the summary file is implemented. */
+  downloadSummary(): void {
+    this.closeActionsMenu();
   }
 
   openAddWork(): void {
@@ -164,25 +219,54 @@ export class EventDetail {
     this.pricingForm.patchValue({ price });
   }
 
+  startDecorationEdit(): void {
+    this.decorationForm.enable();
+    this.decorationEditMode.set(true);
+  }
+
+  cancelDecorationEdit(): void {
+    const event = this.event();
+    if (event) {
+      this.decorationForm.patchValue({ decorationDescription: event.decorationDescription ?? '' });
+    }
+    this.decorationForm.markAsPristine();
+    this.decorationForm.disable();
+    this.decorationEditMode.set(false);
+  }
+
+  saveDecoration(): void {
+    const event = this.event();
+    if (!event) {
+      return;
+    }
+    this.savingDecoration.set(true);
+    this.eventService
+      .update(event.id, { decorationDescription: this.decorationForm.getRawValue().decorationDescription })
+      .subscribe({
+        next: (updated) => {
+          this.event.set(updated);
+          this.decorationForm.markAsPristine();
+          this.decorationForm.disable();
+          this.decorationEditMode.set(false);
+          this.savingDecoration.set(false);
+          this.notifications.success('Opis dekoracji zapisany.');
+        },
+        error: () => this.savingDecoration.set(false),
+      });
+  }
+
   startPricingEdit(): void {
     this.pricingForm.enable();
     this.pricingEditMode.set(true);
   }
 
-  /** Switch nie ma własnego pola w API — bierze się z tego, czy jest kwota zaliczki. */
   private pricingValues(event: EventItem): ReturnType<typeof this.pricingForm.getRawValue> {
     return {
       price: event.price,
-      depositPaid: event.depositAmount != null,
+      depositPaid: event.depositPaid,
       depositAmount: event.depositAmount,
       comment: event.comment ?? '',
     };
-  }
-
-  /** Zapis jest zablokowany, dopóki włączony switch nie ma sensownej kwoty. */
-  canSavePricing(): boolean {
-    const value = this.pricingForm.getRawValue();
-    return !this.savingPricing() && (!value.depositPaid || (value.depositAmount ?? 0) > 0);
   }
 
   cancelPricingEdit(): void {
@@ -200,21 +284,19 @@ export class EventDetail {
     if (!event) {
       return;
     }
-    if (!this.canSavePricing()) {
-      return;
-    }
     const value = this.pricingForm.getRawValue();
     this.savingPricing.set(true);
     this.eventService
       .update(event.id, {
         price: value.price ?? undefined,
         depositPaid: value.depositPaid,
-        depositAmount: value.depositPaid ? value.depositAmount : null,
+        depositAmount: value.depositAmount ?? 0,
         comment: value.comment,
       })
       .subscribe({
         next: (updated) => {
           this.event.set(updated);
+          this.pricingForm.patchValue(this.pricingValues(updated), { emitEvent: false });
           this.pricingForm.markAsPristine();
           this.pricingForm.disable();
           this.pricingEditMode.set(false);
@@ -226,6 +308,7 @@ export class EventDetail {
   }
 
   async removeEvent(): Promise<void> {
+    this.closeActionsMenu();
     const event = this.event();
     if (!event) {
       return;

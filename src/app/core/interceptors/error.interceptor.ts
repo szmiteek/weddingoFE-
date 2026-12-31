@@ -42,7 +42,12 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
-      notifications.error(buildMessage(error));
+      // An expired session is handled by authInterceptor, which moves to the login screen — a toast
+      // on top of that says nothing new. A 401 from the login itself means wrong credentials.
+      const sessionExpired = error.status === 401 && !req.url.endsWith('/auth/login');
+      if (!sessionExpired) {
+        notifications.error(buildMessage(error));
+      }
       return throwError(() => error);
     }),
   );

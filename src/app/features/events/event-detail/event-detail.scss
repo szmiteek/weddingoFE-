@@ -1,3 +1,49 @@
 :host {
   display: block;
 }
+
+.work-table th.text-right {
+  text-align: right;
+}
+
+.work-table__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.work-table__entry td {
+  background: var(--color-surface-alt);
+  font-size: 0.85rem;
+}
+
+.work-table__entry td:first-child {
+  padding-left: 3.2rem;
+}
+
+.work-table__entry .text-muted {
+  margin-left: 0.75rem;
+}
+
+.work-table__entry .btn {
+  margin-left: 0.75rem;
+}
+
+.work-table tfoot td {
+  padding: 0.85rem;
+  font-weight: 700;
+  border-top: 1px solid var(--color-border);
+}
+
+/* The menu entry that navigates is a link; keep it looking like the buttons around it. */
+a.dropdown__item {
+  text-decoration: none;
+  white-space: nowrap;
+}

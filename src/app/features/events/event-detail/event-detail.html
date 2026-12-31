@@ -9,16 +9,37 @@
         <p class="page-header__subtitle">{{ event.venue }} · {{ event.date | appDate }}</p>
       </div>
       <div class="page-actions">
-        @if (event.offerId) {
-          <a class="btn btn-secondary" [routerLink]="['/offers', event.offerId]">
-            <span class="material-symbols-outlined">description</span>
-            Pokaż powiązaną ofertę
-          </a>
-        }
-        <button type="button" class="btn btn-danger" (click)="removeEvent()" [disabled]="deleting()">
-          <span class="material-symbols-outlined">delete</span>
-          {{ deleting() ? 'Usuwanie…' : 'Usuń event' }}
-        </button>
+        <div class="dropdown">
+          <button type="button" class="btn btn-secondary" (click)="toggleActionsMenu()">
+            Akcje
+            <span class="material-symbols-outlined">expand_more</span>
+          </button>
+          @if (actionsMenuOpen()) {
+            <div class="dropdown__backdrop" (click)="closeActionsMenu()"></div>
+            <div class="dropdown__menu">
+              @if (event.offerId) {
+                <a class="dropdown__item" [routerLink]="['/offers', event.offerId]">
+                  <span class="material-symbols-outlined">description</span>
+                  Pokaż powiązaną ofertę
+                </a>
+              }
+              <button type="button" class="dropdown__item" (click)="downloadSummary()">
+                <span class="material-symbols-outlined">download</span>
+                Pobierz podsumowanie
+              </button>
+              <div class="dropdown__divider"></div>
+              <button
+                type="button"
+                class="dropdown__item dropdown__item--danger"
+                (click)="removeEvent()"
+                [disabled]="deleting()"
+              >
+                <span class="material-symbols-outlined">delete</span>
+                {{ deleting() ? 'Usuwanie…' : 'Usuń event' }}
+              </button>
+            </div>
+          }
+        </div>
       </div>
     </div>
 
@@ -29,14 +50,14 @@
       </div>
       <div class="stat-card">
         <div class="stat-card__label">Zaliczka</div>
-        @if (event.depositAmount != null) {
-          <div class="stat-card__value">
+        <div class="stat-card__value">
+          @if (event.depositPaid) {
             <span class="stat-card__value--positive" aria-label="Zapłacona">✓</span>
-            <span style="white-space: nowrap">{{ event.depositAmount | number: '1.2-2' }} zł</span>
-          </div>
-        } @else {
-          <div class="stat-card__value stat-card__value--negative" aria-label="Niezapłacona">✗</div>
-        }
+          } @else {
+            <span class="stat-card__value--negative" aria-label="Niezapłacona">✗</span>
+          }
+          <span style="white-space: nowrap">{{ event.depositAmount | number: '1.2-2' }} zł</span>
+        </div>
       </div>
       <div class="stat-card">
         <div class="stat-card__label">Koszty</div>
@@ -104,6 +125,47 @@
       />
     </div>
 
+    <form [formGroup]="decorationForm" (ngSubmit)="saveDecoration()">
+      <div class="card" style="margin-bottom: 1.5rem;">
+        <div class="card__header">
+          <h2>Opis dekoracji</h2>
+          @if (!decorationEditMode()) {
+            <button type="button" class="btn btn-secondary btn-sm" (click)="startDecorationEdit()">
+              <span class="material-symbols-outlined">edit</span>
+              Edytuj
+            </button>
+          } @else {
+            <div style="display:flex; gap:.5rem;">
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm"
+                (click)="cancelDecorationEdit()"
+                [disabled]="savingDecoration()"
+              >
+                Anuluj
+              </button>
+              @if (decorationForm.dirty) {
+                <button type="submit" class="btn btn-primary btn-sm" [disabled]="savingDecoration()">
+                  {{ savingDecoration() ? 'Zapisywanie…' : 'Zapisz' }}
+                </button>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="card__body">
+          <div class="field" style="margin-bottom: 0;">
+            <textarea
+              class="textarea"
+              rows="6"
+              formControlName="decorationDescription"
+              placeholder="Opisz planowaną dekorację."
+            ></textarea>
+          </div>
+        </div>
+      </div>
+    </form>
+
     <div class="card" style="margin-bottom: 1.5rem;">
       <app-costs-table [eventId]="event.id" [costs]="costs()" (changed)="costs.set($event)" />
     </div>
@@ -123,7 +185,7 @@
                 Anuluj
               </button>
               @if (pricingForm.dirty) {
-                <button type="submit" class="btn btn-primary btn-sm" [disabled]="!canSavePricing()">
+                <button type="submit" class="btn btn-primary btn-sm" [disabled]="savingPricing()">
                   {{ savingPricing() ? 'Zapisywanie…' : 'Zapisz' }}
                 </button>
               }
@@ -141,26 +203,16 @@
           </div>
 
           <div class="field">
+            <label class="field__label">Zaliczka (zł)</label>
+            <input class="input" type="number" step="0.01" min="0" formControlName="depositAmount" />
+          </div>
+
+          <div class="field">
             <label class="switch">
               <input type="checkbox" formControlName="depositPaid" />
               <span class="switch__track"></span>
               <span>Zaliczka zapłacona</span>
             </label>
-            @if (pricingForm.controls.depositPaid.value) {
-              <input
-                class="input"
-                type="number"
-                step="0.01"
-                min="0"
-                formControlName="depositAmount"
-                placeholder="np. 1500"
-                style="margin-top: 0.6rem;"
-                [class.is-invalid]="pricingEditMode() && !canSavePricing()"
-              />
-              @if (pricingEditMode() && !canSavePricing()) {
-                <span class="field__error">Podaj kwotę zaliczki większą od zera.</span>
-              }
-            }
           </div>
 
           <div class="field" style="margin-bottom: 0;">
@@ -195,29 +247,61 @@
         </div>
       } @else {
         <div class="table-wrap">
-          <table class="table">
+          <table class="table work-table">
             <thead>
               <tr>
                 <th>Pracownik</th>
-                <th>Data</th>
-                <th>Godziny</th>
-                <th>Opis</th>
-                <th class="text-right">Akcje</th>
+                <th class="text-right">Godziny</th>
+                <th class="text-right">Stawka</th>
+                <th class="text-right">Zarobek</th>
               </tr>
             </thead>
             <tbody>
-              @for (work of works(); track work.id) {
-                <tr>
-                  <td>{{ employeeName(work.employeeId) }}</td>
-                  <td class="mono">{{ work.workDate | appDate }}</td>
-                  <td class="mono">{{ work.hoursWorked }} h</td>
-                  <td>{{ work.description || '—' }}</td>
-                  <td class="text-right">
-                    <button type="button" class="btn btn-danger btn-sm" (click)="removeWork(work)">Usuń</button>
+              @for (row of workByEmployee(); track row.employeeId) {
+                @let expanded = expandedEmployees().has(row.employeeId);
+                <tr class="is-clickable" (click)="toggleEmployee(row.employeeId)">
+                  <td>
+                    <button type="button" class="work-table__toggle" [attr.aria-expanded]="expanded">
+                      <span class="material-symbols-outlined">{{ expanded ? 'expand_more' : 'chevron_right' }}</span>
+                      {{ employeeName(row.employeeId) }}
+                    </button>
                   </td>
+                  <td class="text-right mono">{{ row.hours | number: '1.0-2' }} h</td>
+                  <td class="text-right mono">
+                    @if (row.minRate === row.maxRate) {
+                      {{ row.minRate | number: '1.2-2' }} zł/h
+                    } @else {
+                      {{ row.minRate | number: '1.2-2' }}–{{ row.maxRate | number: '1.2-2' }} zł/h
+                    }
+                  </td>
+                  <td class="text-right mono">{{ row.earnings | number: '1.2-2' }} zł</td>
                 </tr>
+                @if (expanded) {
+                  @for (work of row.entries; track work.id) {
+                    <tr class="work-table__entry">
+                      <td>
+                        <span class="mono">{{ work.workDate | appDate }}</span>
+                        <span class="text-muted">{{ work.description }}</span>
+                      </td>
+                      <td class="text-right mono">{{ work.hoursWorked | number: '1.0-2' }} h</td>
+                      <td class="text-right mono">{{ work.hourlyRate | number: '1.2-2' }} zł/h</td>
+                      <td class="text-right">
+                        <span class="mono">{{ work.hoursWorked * work.hourlyRate | number: '1.2-2' }} zł</span>
+                        <button type="button" class="btn btn-danger btn-sm" (click)="removeWork(work)">Usuń</button>
+                      </td>
+                    </tr>
+                  }
+                }
               }
             </tbody>
+            <tfoot>
+              <tr>
+                <td>Razem</td>
+                <td class="text-right mono">{{ totalHours() | number: '1.0-2' }} h</td>
+                <td></td>
+                <td class="text-right mono">{{ totalLaborCost() | number: '1.2-2' }} zł</td>
+              </tr>
+            </tfoot>
           </table>
         </div>
       }

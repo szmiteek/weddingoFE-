@@ -8,8 +8,8 @@ export interface EventItem {
   budget: number;
   guests: number;
   price: number;
-  /** Null oznacza niezapłaconą zaliczkę — z tego wynika pozycja switcha. */
-  depositAmount: number | null;
+  depositAmount: number;
+  depositPaid: boolean;
   comment: string;
   decorationDescription: string | null;
   afterWeddingParty: boolean;
@@ -19,9 +19,8 @@ export interface EventItem {
 
 export interface EventUpdateCommand {
   price?: number;
-  /** Wysyłane razem z kwotą — bez tej flagi backend nie odróżnia „bez zmian” od „wyczyść zaliczkę”. */
   depositPaid?: boolean;
-  depositAmount?: number | null;
+  depositAmount?: number;
   comment?: string;
   decorationDescription?: string;
 }
